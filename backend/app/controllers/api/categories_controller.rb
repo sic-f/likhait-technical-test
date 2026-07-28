@@ -7,7 +7,11 @@ class Api::CategoriesController < ApplicationController
   def create
     category = Category.new category_params
 
-    render json: { errors: category.errors.full_messages }, status: :unprocessable_content
+    if category.save
+      render json: category, status: :created
+    else
+      render json: { errors: category.errors}, status: :unprocessable_content
+    end
   end
 
   private
