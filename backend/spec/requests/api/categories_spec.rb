@@ -22,4 +22,37 @@ RSpec.describe "Api::Categories", type: :request do
       expect(json.map { |c| c["name"] }).to eq([ "Food", "Supplies", "Transport" ])
     end
   end
+
+  describe "POST /api/categories" do
+   context "with blank category name" do
+     let!(:invalid_params) do { category: { name: "" } } end
+
+      it "returns 422" do
+        post "/api/categories", params: invalid_params, as: :json
+
+        expect(response).to have_http_status :unprocessable_content
+     end
+
+      it "does not persist data" do
+        expect{
+          post "/api/categories", params: invalid_params, as: :json
+        }.to change(Category, :count).by 0
+      end
+
+      it "returns error" do
+        post "/api/categories", params: invalid_params, as: :json
+
+        expect(response.body["errors"]).to eq "Name can't be blank."
+      end
+   end
+
+   it "with category name" do
+     valid_params = { category: { name: "category name" } }
+
+     post "/api/categories", params: valid_params, as: :json
+
+     expect(response).to have_http_status :created
+   end
+
+  end
 end
