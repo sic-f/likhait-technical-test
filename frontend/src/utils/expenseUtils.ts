@@ -29,6 +29,19 @@ export function formatDate(date: Date): string {
 }
 
 /**
+ * Validate date
+ */
+export function validateExpenseDate(date: Date, newErrors: Partial<ExpenseFormData>): void {
+  if (!date) {
+    newErrors.date = "Date is required";
+  }
+
+  if (date > new Date().toISOString()) {
+    newErrors.date = "Cannot incur an expense in the future.";
+  }
+}
+
+/**
  * Get days in month
  */
 export function getDaysInMonth(year: number, month: number): number {
