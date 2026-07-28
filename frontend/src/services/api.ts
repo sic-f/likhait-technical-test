@@ -3,6 +3,7 @@
  */
 
 import { Expense, ExpenseFormData } from "../types";
+import { formatCategoryName } from "../utils/categoryUtils";
 
 const API_BASE_URL = "http://localhost:3000/api";
 
@@ -110,3 +111,41 @@ export async function deleteExpense(id: number): Promise<void> {
     throw new Error("Failed to delete expense");
   }
 }
+
+/**
+ * Fetch category names
+ */
+export async function fetchCategoryNames(): Promise<string[]> {
+  const response = await fetch(`${API_BASE_URL}/categories`);
+
+  if (!response.ok) {
+    throw new Error("Failed to fetch category names");
+  }
+
+  const data = await response.json();
+
+  return data;
+}
+
+/**
+ * Create a category
+ */
+export async function createCategory(data: CategoryFormData): Promise<void> {
+  const response = await fetch(
+    `${API_BASE_URL}/categories`,
+    {
+      method: "POST",
+      headers: new Headers({
+        "Content-Type": "application/json",
+      }),
+      body: JSON.stringify({ category: { name: formatCategoryName(data.name) }})
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error("Failed to create category");
+  }
+
+  return await response.json();
+}
+
