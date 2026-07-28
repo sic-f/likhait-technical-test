@@ -113,21 +113,6 @@ export async function deleteExpense(id: number): Promise<void> {
 }
 
 /**
- * Fetch category names
- */
-export async function fetchCategoryNames(): Promise<string[]> {
-  const response = await fetch(`${API_BASE_URL}/categories`);
-
-  if (!response.ok) {
-    throw new Error("Failed to fetch category names");
-  }
-
-  const data = await response.json();
-
-  return data;
-}
-
-/**
  * Create a category
  */
 export async function createCategory(data: CategoryFormData): Promise<void> {

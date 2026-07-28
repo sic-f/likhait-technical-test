@@ -25,6 +25,13 @@ export interface MonthlySummary {
   topCategories: TopCategory[];
 }
 
+export interface Category {
+  id: number;
+  name: string;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface CategoryFormData {
   id: number;
   name: string;
