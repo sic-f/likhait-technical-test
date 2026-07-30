@@ -46,7 +46,7 @@ RSpec.describe "Api::Expenses", type: :request do
         expect(response).to have_http_status(:created)
         json = JSON.parse(response.body)
         expect(json["description"]).to eq("Team Lunch")
-        expect(json["amount"]).to eq("150.5")
+        expect(json["amount"]).to eq(150.5)
       end
     end
 
@@ -63,9 +63,9 @@ RSpec.describe "Api::Expenses", type: :request do
 
         expect {
           post "/api/expenses", params: invalid_params, as: :json
-        }.to change(Expense, :count).by(1)
+        }.to change(Expense, :count).by(0)
 
-        expect(response).to have_http_status(:created)
+        expect(response).to have_http_status(:unprocessable_content)
       end
 
       it "with empty descriptions" do
@@ -80,10 +80,70 @@ RSpec.describe "Api::Expenses", type: :request do
 
         expect {
           post "/api/expenses", params: invalid_params, as: :json
-        }.to change(Expense, :count).by(1)
+        }.to change(Expense, :count).by(0)
 
-        expect(response).to have_http_status(:created)
+        expect(response).to have_http_status(:unprocessable_content)
       end
+    end
+  end
+
+  describe "PUT /api/expenses" do
+    let!(:expense) { Expense.create description: "description", amount: 1, category: Category.first, date: Date.current }
+
+    context "invalid params" do
+      it "returns 422" do
+        invalid_params = {
+          expense: {
+            id: expense.id,
+            description: '',
+            amount: -1,
+            category: nil,
+            date: nil
+          }
+        }
+
+        expect {
+          put "/api/expenses/#{expense.id}", params: invalid_params, as: :json
+        }.to change(Expense, :count). by(0)
+
+        expect(response).to have_http_status :unprocessable_content
+        expect(JSON.parse(response.body)["errors"]).to be_present
+      end
+    end
+
+    context "valid params" do
+      it "returns :ok" do
+        valid_params = {
+          expense: {
+            id: expense.id,
+            description: 'new description',
+            amount: 1.10,
+            category_id: Category.second.id,
+            date: Date.current
+          }
+        }
+
+        put "/api/expenses/#{expense.id}", params: valid_params, as: :json
+
+        expect(response).to have_http_status :ok
+      end
+    end
+  end
+
+  describe "DELETE /api/expenses" do
+    let!(:expense) { Expense.create description: "description", amount: 1, category: Category.first, date: Date.current }
+
+    it "returns :no_content" do
+      delete "/api/expenses/#{expense.id}", as: :json
+
+      expect(response).to have_http_status :no_content
+    end
+
+    it "returns :not_found" do
+      NON_EXISTENT_ID = 100
+      delete "/api/expenses/#{NON_EXISTENT_ID}", as: :json
+
+      expect(response).to have_http_status :not_found
     end
   end
 end
