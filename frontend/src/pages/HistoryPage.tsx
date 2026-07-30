@@ -1,13 +1,13 @@
 import React, { useState, useEffect } from "react";
 import { getExpenses, createExpense, createCategory } from "../services/api";
-import { Expense, ExpenseFormData } from "../types";
+import { CategoryFormData, Expense, ExpenseFormData } from "../types";
 import YearNavigation from "../components/YearNavigation";
 import { MonthNavigation } from "../components/MonthNavigation";
 import CategoryBreakdown from "../components/CategoryBreakdown";
 import { CalendarExpenseTable } from "../components/CalendarExpenseTable";
-import { ExpenseForm } from "../components/ExpenseForm";
-import { CategoryForm } from "../components/CategoryForm";
-import { Modal, Button } from "../vibes";
+import AddExpenseForm from "../components/AddExpenseForm";
+import AddCategoryForm from "../components/AddCategoryForm";
+import { Button } from "../vibes";
 import { COLORS } from "../constants/colors";
 
 const HistoryPage: React.FC = () => {
@@ -201,26 +201,14 @@ const HistoryPage: React.FC = () => {
         )}
       </div>
 
-      <Modal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        title="Add New Expense"
-      >
-        <ExpenseForm
-          onSubmit={handleAddExpense}
-          onCancel={() => setIsModalOpen(false)}
-        />
-      </Modal>
-      <Modal
-        isOpen={isAddCategoryModalOpen}
-        onClose={() => setIsAddCategoryModalOpen(false)}
-        title="Add New Category"
-      >
-        <CategoryForm
-          onSubmit={handleAddCategory}
-          onCancel={() => setIsAddCategoryModalOpen(false)}
-        />
-      </Modal>
+      <AddExpenseForm 
+        isModalOpen={isModalOpen} 
+        setIsModalOpen={setIsModalOpen} 
+        handleAddExpense={handleAddExpense} />
+      <AddCategoryForm 
+        isAddCategoryModalOpen={isAddCategoryModalOpen} 
+        setIsAddCategoryModalOpen={setIsAddCategoryModalOpen} 
+        handleAddCategory={handleAddCategory} />
     </div>
   );
 };
