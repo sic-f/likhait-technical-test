@@ -18,7 +18,7 @@ export function useCategoryForm({ initialData, onSubmit }: UseCategoryFormProps)
   const [errors, setErrors] = useState<Partial<CategoryFormData>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleChange = (field: keyof FormData, value: string) => {
+  const handleChange = (field: keyof CategoryFormData, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
     // Clear error for this field when user starts typing
     if (errors[field]) {

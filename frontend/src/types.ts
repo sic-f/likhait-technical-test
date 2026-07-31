@@ -33,7 +33,6 @@ export interface Category {
 }
 
 export interface CategoryFormData {
-  id: number;
   name: string;
 }
 
